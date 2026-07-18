@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Keyclack — Typing Speed Trainer</title>
+    <meta name="description" content="A premium typing speed trainer with history, achievements, race mode, and certificate workflow." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #050816;
+        --bg-soft: rgba(255,255,255,0.05);
+        --panel: rgba(10, 15, 30, 0.86);
+        --panel-2: rgba(14, 21, 40, 0.95);
+        --text: #f6f7fb;
+        --muted: #94a3b8;
+        --accent: #4fd1c5;
+        --accent-2: #8b5cf6;
+        --gold: #f7c948;
+        --success: #7ee787;
+        --error: #ff6b6b;
+        --border: rgba(255,255,255,0.1);
+        --shadow: 0 18px 60px rgba(3, 7, 18, 0.35);
+        --radius: 18px;
+        --font-ui: 'Inter', sans-serif;
+        --font-mono: 'IBM Plex Mono', monospace;
+        --font-heading: 'Space Grotesk', sans-serif;
+      }
+
+      body[data-theme="light"] {
+        color-scheme: light;
+        --bg: #f7f8fc;
+        --bg-soft: rgba(0,0,0,0.03);
+        --panel: rgba(255,255,255,0.95);
+        --panel-2: #ffffff;
+        --text: #172033;
+        --muted: #64748b;
+        --border: rgba(23, 32, 51, 0.1);
+        --shadow: 0 18px 50px rgba(15, 23, 42, 0.12);
+      }
+
+      body[data-theme="sepia"] {
+        color-scheme: light;
+        --bg: #f4ebdc;
+        --bg-soft: rgba(120, 81, 35, 0.06);
+        --panel: rgba(255, 248, 239, 0.94);
+        --panel-2: #fffdf8;
+        --text: #4b3522;
+        --muted: #8a6b45;
+        --accent: #6e5937;
+        --accent-2: #a66332;
+        --gold: #b07e00;
+        --border: rgba(75, 53, 34, 0.13);
+        --shadow: 0 18px 55px rgba(110, 89, 55, 0.16);
+      }
+
+      body[data-theme="neon"] {
+        color-scheme: dark;
+        --bg: #04070f;
+        --bg-soft: rgba(83, 255, 224, 0.1);
+        --panel: rgba(10, 16, 24, 0.95);
+        --panel-2: rgba(15, 23, 33, 0.98);
+        --text: #f5fbff;
+        --muted: #80c8c6;
+        --accent: #4fd1c5;
+        --accent-2: #ff4fd8;
+        --gold: #ffd35a;
+        --border: rgba(79, 209, 197, 0.22);
+        --shadow: 0 20px 70px rgba(79, 209, 197, 0.16);
+      }
+
+      body[data-font="mono"] {
+        --font-ui: 'IBM Plex Mono', monospace;
+      }
+
+      body[data-font="classic"] {
+        --font-ui: 'Inter', sans-serif;
+      }
+
+      body[data-font="display"] {
+        --font-ui: 'Space Grotesk', sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; min-height: 100%; }
+      body {
+        font-family: var(--font-ui);
+        color: var(--text);
+        background:
+          radial-gradient(circle at 10% 0%, rgba(79, 209, 197, 0.11), transparent 30%),
+          radial-gradient(circle at 100% 10%, rgba(139, 92, 246, 0.12), transparent 28%),
+          radial-gradient(circle at 0% 100%, rgba(247, 201, 72, 0.08), transparent 30%),
+          var(--bg);
+        transition: background 0.3s ease, color 0.3s ease;
+      }
+
+      a { color: inherit; text-decoration: none; }
+      button, select, input, textarea {
+        font: inherit;
+      }
+
+      .app-shell {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 18px 18px 32px;
+      }
+
+      .topbar {
+        background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        border-radius: 24px;
+        padding: 16px 18px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        backdrop-filter: blur(22px);
+        position: sticky;
+        top: 12px;
+        z-index: 30;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--font-heading);
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: white;
+        box-shadow: 0 10px 28px rgba(79, 209, 197, 0.25);
+      }
+
+      .control-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .pill, .chip, .icon-btn, .tab-btn, .ghost-btn, .primary-btn, .secondary-btn, .danger-btn {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 9px 13px;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      }
+
+      .tab-btn:hover, .pill:hover, .chip:hover, .icon-btn:hover, .ghost-btn:hover, .primary-btn:hover, .secondary-btn:hover, .danger-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 12px 28px rgba(0,0,0,0.16);
+      }
+
+      .tab-btn.active {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: white;
+        border-color: transparent;
+      }
+
+      .nav-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+
+      .main-panel {
+        margin-top: 16px;
+        border: 1px solid var(--border);
+        border-radius: 26px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .panel {
+        padding: 18px;
+      }
+
+      .section-title {
+        font-family: var(--font-heading);
+        font-size: 1.1rem;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px;
+      }
+
+      .subtle { color: var(--muted); font-size: 0.95rem; }
+
+      .mode-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 12px 0 16px;
+      }
+
+      .mode-btn {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+
+      .mode-btn.active {
+        background: linear-gradient(135deg, rgba(79,209,197,0.2), rgba(139,92,246,0.2));
+        border-color: rgba(79,209,197,0.35);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .stat-card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 12px;
+      }
+
+      .stat-label { font-size: 0.84rem; color: var(--muted); }
+      .stat-value { font-size: 1.1rem; font-weight: 700; margin-top: 4px; }
+
+      .typing-shell {
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 16px;
+        background: linear-gradient(135deg, var(--panel), var(--panel-2));
+      }
+
+      .prompt-text {
+        font-family: var(--font-mono);
+        font-size: clamp(1rem, 1.8vw, 1.2rem);
+        line-height: 1.8;
+        min-height: 220px;
+        padding: 8px;
+        border-radius: 16px;
+        background: rgba(255,255,255,0.04);
+        color: var(--text);
+      }
+
+      .prompt-text .char {
+        white-space: pre-wrap;
+        border-radius: 4px;
+        padding: 0 1px;
+      }
+
+      .prompt-text .char.current {
+        background: rgba(79,209,197,0.18);
+        box-shadow: inset 0 -2px 0 var(--accent);
+        animation: blink 1.05s steps(1,end) infinite;
+      }
+
+      .prompt-text .char.correct {
+        color: var(--success);
+      }
+
+      .prompt-text .char.wrong {
+        color: var(--error);
+        text-decoration: underline wavy var(--error) 2px;
+      }
+
+      .hidden-input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .controls-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .primary-btn {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        box-shadow: 0 12px 24px rgba(79,209,197,0.18);
+      }
+
+      .secondary-btn {
+        background: linear-gradient(135deg, rgba(79,209,197,0.14), rgba(139,92,246,0.14));
+      }
+
+      .ghost-btn {
+        background: transparent;
+      }
+
+      .danger-btn {
+        background: rgba(255,107,107,0.12);
+        color: var(--error);
+      }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 14px;
+        background: var(--panel);
+      }
+
+      .metrics-list { display: grid; gap: 8px; }
+      .metric-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+      th { color: var(--muted); font-weight: 600; }
+
+      .badge-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .badge {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 12px;
+        background: var(--panel);
+        opacity: 0.8;
+      }
+
+      .badge.unlocked {
+        opacity: 1;
+        border-color: rgba(79,209,197,0.35);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+      }
+
+      .badge .title { font-weight: 700; margin-bottom: 4px; }
+      .badge .desc { color: var(--muted); font-size: 0.84rem; }
+
+      .heatmap {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 7px;
+        margin-top: 10px;
+      }
+
+      .key-box {
+        aspect-ratio: 1;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,0.06);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+
+      .key-box.active { background: linear-gradient(135deg, rgba(255,107,107,0.3), rgba(79,209,197,0.25)); color: white; }
+
+      .form-grid { display: grid; gap: 10px; }
+      .field { display: flex; flex-direction: column; gap: 6px; }
+      .field input, .field textarea, .field select {
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,0.06);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+
+      .field textarea { min-height: 90px; resize: vertical; }
+
+      .inline-stack { display: flex; gap: 8px; flex-wrap: wrap; }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 7px 10px;
+        background: rgba(255,255,255,0.08);
+        color: var(--muted);
+        font-size: 0.86rem;
+      }
+      .status-pill.approved { background: rgba(126,231,135,0.16); color: var(--success); }
+      .status-pill.pending { background: rgba(247,201,72,0.16); color: var(--gold); }
+      .status-pill.rejected { background: rgba(255,107,107,0.16); color: var(--error); }
+
+      .progress-wrap {
+        width: 100%;
+        background: rgba(255,255,255,0.08);
+        border-radius: 999px;
+        overflow: hidden;
+        height: 10px;
+        margin-top: 8px;
+      }
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        transition: width 0.2s ease;
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.7);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 100;
+      }
+      .modal.open { display: flex; }
+      .modal-card {
+        width: min(620px, 100%);
+        background: var(--panel-2);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 18px;
+        box-shadow: var(--shadow);
+      }
+
+      .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 14px; }
+      .banner { border-radius: 16px; padding: 10px 12px; background: rgba(79,209,197,0.14); color: var(--accent); margin-bottom: 10px; }
+
+      .focus-mode .topbar, .focus-mode .nav-row, .focus-mode .mode-bar { display: none !important; }
+      .focus-mode .main-panel { border: none; box-shadow: none; background: transparent; }
+      .focus-mode .typing-shell { min-height: 80vh; display: grid; align-items: center; }
+
+      .footer {
+        text-align: center;
+        color: var(--muted);
+        margin-top: 18px;
+        padding: 8px 0 4px;
+        font-size: 0.9rem;
+      }
+
+      @keyframes blink {
+        50% { box-shadow: inset 0 -2px 0 transparent; }
+      }
+
+      @media (max-width: 900px) {
+        .stats-grid, .badge-grid, .card-grid { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 640px) {
+        .app-shell { padding: 12px 12px 24px; }
+        .topbar { border-radius: 18px; padding: 12px; }
+        .panel { padding: 12px; }
+        .nav-row { gap: 6px; }
+        .tab-btn, .pill, .chip { padding: 8px 10px; }
+        .prompt-text { min-height: 180px; font-size: 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">K</div>
+          <div>
+            <div>Keyclack</div>
+            <div class="subtle" style="font-size: 0.8rem;">Premium typing speed trainer</div>
+          </div>
+        </div>
+        <div class="control-row">
+          <select id="themeSelect">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+            <option value="sepia">Sepia</option>
+            <option value="neon">Neon</option>
+          </select>
+          <select id="fontSelect">
+            <option value="classic">Classic</option>
+            <option value="mono">Mono</option>
+            <option value="display">Display</option>
+          </select>
+          <button class="icon-btn" id="soundToggle" aria-label="Toggle sounds">🔊</button>
+          <button class="icon-btn" id="focusToggle" aria-label="Toggle focus mode">🎯</button>
+          <button class="chip" id="accountChip">Sign in</button>
+        </div>
+      </header>
+
+      <nav class="nav-row" id="navTabs">
+        <button class="tab-btn active" data-tab="test">Test</button>
+        <button class="tab-btn" data-tab="history">History</button>
+        <button class="tab-btn" data-tab="achievements">Achievements</button>
+        <button class="tab-btn" data-tab="leaderboard">Leaderboard</button>
+        <button class="tab-btn" data-tab="race">Race</button>
+        <button class="tab-btn" data-tab="certificate">Certificate</button>
+        <button class="tab-btn" data-tab="admin">Admin</button>
+      </nav>
+
+      <main class="main-panel">
+        <section class="panel" id="tab-test">
+          <h2 class="section-title">Typing test</h2>
+          <p class="subtle">Train with live feedback, smart stats, and a premium distraction-free focus mode.</p>
+
+          <div class="mode-bar" id="modeBar">
+            <div class="subtle">Time</div>
+            <button class="mode-btn" data-mode="time" data-value="15">15s</button>
+            <button class="mode-btn active" data-mode="time" data-value="30">30s</button>
+            <button class="mode-btn" data-mode="time" data-value="60">60s</button>
+            <button class="mode-btn" data-mode="time" data-value="120">120s</button>
+            <div class="subtle">Words</div>
+            <button class="mode-btn" data-mode="words" data-value="10">10</button>
+            <button class="mode-btn" data-mode="words" data-value="25">25</button>
+            <button class="mode-btn" data-mode="words" data-value="50">50</button>
+            <button class="mode-btn" data-mode="words" data-value="100">100</button>
+          </div>
+
+          <div class="mode-bar">
+            <div class="subtle">Content</div>
+            <button class="mode-btn active" data-content="common">Common</button>
+            <button class="mode-btn" data-content="quotes">Quotes</button>
+            <button class="mode-btn" data-content="punctuation">Punctuation</button>
+            <button class="mode-btn" data-content="numbers">Numbers</button>
+            <button class="mode-btn" data-content="code">Code</button>
+            <button class="mode-btn" data-content="custom">Custom</button>
+          </div>
+
+          <div class="mode-bar" id="difficultyBar">
+            <div class="subtle">Difficulty</div>
+            <button class="mode-btn active" data-difficulty="easy">Easy</button>
+            <button class="mode-btn" data-difficulty="medium">Medium</button>
+            <button class="mode-btn" data-difficulty="hard">Hard</button>
+          </div>
+
+          <div class="card" id="customTextCard" style="display:none; margin-bottom: 12px;">
+            <div class="field">
+              <label for="customText">Paste your own practice text</label>
+              <textarea id="customText" placeholder="Paste your paragraph here and it will be used for the next test."></textarea>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">WPM</div>
+              <div class="stat-value" id="wpmValue">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Accuracy</div>
+              <div class="stat-value" id="accValue">100%</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Time / Words</div>
+              <div class="stat-value" id="timeValue">30s</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Errors</div>
+              <div class="stat-value" id="errorsValue">0</div>
+            </div>
+          </div>
+
+          <div class="typing-shell">
+            <div class="prompt-text" id="promptText" tabindex="0"></div>
+            <input id="typingInput" class="hidden-input" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          </div>
+
+          <div class="controls-row">
+            <div class="inline-stack">
+              <button class="secondary-btn" id="restartBtn">Restart</button>
+              <button class="ghost-btn" id="toggleFocusBtn">Focus mode</button>
+            </div>
+            <div class="subtle">Press Tab to restart instantly.</div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-history" style="display:none;">
+          <h2 class="section-title">History</h2>
+          <p class="subtle">Your recent training sessions and a glance at your consistency.</p>
+          <div class="card-grid" style="margin-top: 12px;">
+            <div class="card">
+              <div class="metrics-list">
+                <div class="metric-row"><span>Tests taken</span><strong id="histTests">0</strong></div>
+                <div class="metric-row"><span>Best WPM</span><strong id="histBest">0</strong></div>
+                <div class="metric-row"><span>Average WPM</span><strong id="histAvgWpm">0</strong></div>
+                <div class="metric-row"><span>Average accuracy</span><strong id="histAvgAcc">0%</strong></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3 class="section-title">WPM trend</h3>
+              <canvas id="historyChart" width="500" height="220"></canvas>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 12px;">
+            <h3 class="section-title">Recent tests</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Mode</th>
+                    <th>WPM</th>
+                    <th>Accuracy</th>
+                    <th>Errors</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 12px;">
+            <h3 class="section-title">Mistake heatmap</h3>
+            <div class="subtle">Your most common mistyped keys across saved sessions.</div>
+            <div class="heatmap" id="heatmap"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-achievements" style="display:none;">
+          <h2 class="section-title">Achievements</h2>
+          <p class="subtle">Earn badges, climb levels, and grow your streak with every session.</p>
+          <div class="card-grid" style="margin-top: 12px;">
+            <div class="card">
+              <div class="metrics-list">
+                <div class="metric-row"><span>XP total</span><strong id="xpValue">0</strong></div>
+                <div class="metric-row"><span>Level</span><strong id="levelValue">1</strong></div>
+                <div class="metric-row"><span>Daily streak</span><strong id="streakValue">0</strong></div>
+                <div class="metric-row"><span>Personal best</span><strong id="pbValue">0 WPM</strong></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="badge-grid" id="badgeGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-leaderboard" style="display:none;">
+          <h2 class="section-title">Leaderboard</h2>
+          <p class="subtle">Set a display name to appear in the shared board of top WPM scores.</p>
+          <div class="form-grid" style="margin-top: 12px; max-width: 360px;">
+            <div class="field">
+              <label for="displayName">Display name</label>
+              <input id="displayName" placeholder="Your name here" />
+            </div>
+            <div class="inline-stack">
+              <button class="primary-btn" id="saveNameBtn">Save display name</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top: 12px;">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Best WPM</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-race" style="display:none;">
+          <h2 class="section-title">Race</h2>
+          <p class="subtle">This is a simulated near-real-time contest using polling, not a live socket connection.</p>
+          <div class="card-grid" style="margin-top: 12px;">
+            <div class="card">
+              <div class="field">
+                <label for="roomCode">Room code</label>
+                <input id="roomCode" placeholder="e.g. sprint-42" />
+              </div>
+              <div class="inline-stack" style="margin-top: 10px;">
+                <button class="primary-btn" id="createRoomBtn">Create room</button>
+                <button class="secondary-btn" id="joinRoomBtn">Join room</button>
+              </div>
+              <div class="subtle" style="margin-top: 8px;">Everyone in the same room shares one practice text and polls progress every ~1.2 seconds.</div>
+            </div>
+            <div class="card">
+              <div id="raceStatus">Waiting for room.</div>
+              <div class="progress-wrap">
+                <div class="progress-bar" id="raceProgress"></div>
+              </div>
+              <div class="subtle" id="raceParticipants" style="margin-top: 8px;">No participants yet.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-certificate" style="display:none;">
+          <h2 class="section-title">Certificate</h2>
+          <p class="subtle">Request review from the admin, then generate a premium certificate once approved.</p>
+          <div class="card" style="margin-top: 12px;">
+            <div class="field">
+              <label for="certName">Name to appear on the certificate</label>
+              <input id="certName" placeholder="Your full name" />
+            </div>
+            <div class="inline-stack" style="margin-top: 10px;">
+              <button class="primary-btn" id="certRequestBtn">Submit request to admin</button>
+              <button class="secondary-btn" id="generateCertBtn" style="display:none;">Generate certificate</button>
+            </div>
+            <div class="status-pill" id="certStatusPill" style="margin-top: 10px;">Not requested</div>
+          </div>
+        </section>
+
+        <section class="panel" id="tab-admin" style="display:none;">
+          <h2 class="section-title">Admin</h2>
+          <p class="subtle">This is a simple demo lock with the same database storage pattern as the rest of the app.</p>
+          <div class="card" id="adminLoginCard">
+            <div class="form-grid">
+              <div class="field">
+                <label for="adminUser">Username</label>
+                <input id="adminUser" placeholder="admin" />
+              </div>
+              <div class="field">
+                <label for="adminPass">Password</label>
+                <input id="adminPass" type="password" placeholder="admin123" />
+              </div>
+              <div class="inline-stack">
+                <button class="primary-btn" id="adminLoginBtn">Login</button>
+                <button class="ghost-btn" id="adminCredsBtn">Change demo credentials</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="adminPanel" style="display:none; margin-top: 12px;">
+            <div class="card" style="margin-bottom: 12px;">
+              <h3 class="section-title">Certificate requests</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>User</th>
+                      <th>Name</th>
+                      <th>WPM</th>
+                      <th>Level</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="certRequestsBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card" style="margin-bottom: 12px;">
+              <h3 class="section-title">Word lists</h3>
+              <div class="field">
+                <label for="mediumWordsInput">Medium difficulty word list</label>
+                <textarea id="mediumWordsInput"></textarea>
+              </div>
+              <div class="inline-stack" style="margin-top: 10px;">
+                <button class="primary-btn" id="saveWordsBtn">Save word list</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3 class="section-title">Practice reminders</h3>
+              <p class="subtle">This uses browser notifications while the tab stays open.</p>
+              <button class="secondary-btn" id="reminderBtn">Request notification permission</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">© <span id="year"></span> Keyclack Typing Trainer — Code by AHM</footer>
+    </div>
+
+    <div class="modal" id="authModal">
+      <div class="modal-card">
+        <h3 class="section-title">Sign in or create your account</h3>
+        <p class="subtle">History, certificate, and race mode require sign-in.</p>
+        <div class="form-grid" style="margin-top: 10px;">
+          <div class="field">
+            <label for="authUsername">Username</label>
+            <input id="authUsername" />
+          </div>
+          <div class="field">
+            <label for="authPassword">Password</label>
+            <input id="authPassword" type="password" />
+          </div>
+          <div class="inline-stack">
+            <button class="primary-btn" id="signupBtn">Sign up</button>
+            <button class="secondary-btn" id="loginBtn">Sign in</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="resultsModal">
+      <div class="modal-card">
+        <h3 class="section-title">Test complete</h3>
+        <div id="resultsBanner" class="banner" style="display:none;"></div>
+        <div class="card-grid" style="margin-top: 10px;">
+          <div class="card">
+            <div class="metrics-list">
+              <div class="metric-row"><span>WPM</span><strong id="resultWpm">0</strong></div>
+              <div class="metric-row"><span>Raw WPM</span><strong id="resultRawWpm">0</strong></div>
+              <div class="metric-row"><span>Accuracy</span><strong id="resultAcc">0%</strong></div>
+              <div class="metric-row"><span>Time taken</span><strong id="resultTime">0s</strong></div>
+              <div class="metric-row"><span>Errors</span><strong id="resultErrors">0</strong></div>
+              <div class="metric-row"><span>XP earned</span><strong id="resultXp">0</strong></div>
+            </div>
+          </div>
+          <div class="card">
+            <canvas id="resultCanvas" width="480" height="280"></canvas>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="secondary-btn" id="tryAgainBtn">Try Again</button>
+          <button class="secondary-btn" id="exportImgBtn">Export as Image</button>
+          <button class="secondary-btn" id="shareBtn">Share</button>
+          <button class="ghost-btn" id="closeResultsBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const CONFIG = { SHEET_API_URL: "" };
+
+      const appState = {
+        activeTab: "test",
+        currentTheme: "dark",
+        currentFont: "classic",
+        soundsEnabled: true,
+        focusMode: false,
+        authPendingTab: null,
+        user: null,
+        authModal: document.getElementById("authModal"),
+        resultsModal: document.getElementById("resultsModal"),
+        typingActive: false,
+        startTime: null,
+        elapsedTime: 0,
+        timerValue: 30,
+        mode: "time",
+        contentType: "common",
+        difficulty: "easy",
+        promptText: "",
+        promptChars: [],
+        typedText: "",
+        correctChars: 0,
+        wrongChars: 0,
+        errors: 0,
+        errorKeys: {},
+        currentIndex: 0,
+        currentWordCount: 0,
+        wordGoal: 25,
+        history: [],
+        leaderboard: [],
+        certRequests: [],
+        mediumWords: ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india", "juliet", "kilo", "lima", "mike", "november", "oscar", "papa", "quebec", "romeo", "sierra", "tango", "uniform", "victor", "whiskey", "xray", "yankee", "zulu"],
+        adminCredentials: { user: "admin", pass: "admin123" },
+        adminLoggedIn: false,
+        raceRoom: null,
+        raceInterval: null,
+        raceStarted: false,
+        lastSavedHistory: []
+      };
+
+      const els = {
+        navTabs: Array.from(document.querySelectorAll(".tab-btn")),
+        tabPanels: {
+          test: document.getElementById("tab-test"),
+          history: document.getElementById("tab-history"),
+          achievements: document.getElementById("tab-achievements"),
+          leaderboard: document.getElementById("tab-leaderboard"),
+          race: document.getElementById("tab-race"),
+          certificate: document.getElementById("tab-certificate"),
+          admin: document.getElementById("tab-admin")
+        },
+        themeSelect: document.getElementById("themeSelect"),
+        fontSelect: document.getElementById("fontSelect"),
+        soundToggle: document.getElementById("soundToggle"),
+        focusToggle: document.getElementById("focusToggle"),
+        accountChip: document.getElementById("accountChip"),
+        typingInput: document.getElementById("typingInput"),
+        promptText: document.getElementById("promptText"),
+        restartBtn: document.getElementById("restartBtn"),
+        toggleFocusBtn: document.getElementById("toggleFocusBtn"),
+        wpmValue: document.getElementById("wpmValue"),
+        accValue: document.getElementById("accValue"),
+        timeValue: document.getElementById("timeValue"),
+        errorsValue: document.getElementById("errorsValue"),
+        customTextCard: document.getElementById("customTextCard"),
+        customText: document.getElementById("customText"),
+        resultsModal: document.getElementById("resultsModal"),
+        resultsBanner: document.getElementById("resultsBanner"),
+        resultWpm: document.getElementById("resultWpm"),
+        resultRawWpm: document.getElementById("resultRawWpm"),
+        resultAcc: document.getElementById("resultAcc"),
+        resultTime: document.getElementById("resultTime"),
+        resultErrors: document.getElementById("resultErrors"),
+        resultXp: document.getElementById("resultXp"),
+        resultCanvas: document.getElementById("resultCanvas"),
+        authModal: document.getElementById("authModal"),
+        authUsername: document.getElementById("authUsername"),
+        authPassword: document.getElementById("authPassword"),
+        signupBtn: document.getElementById("signupBtn"),
+        loginBtn: document.getElementById("loginBtn"),
+        historyChart: document.getElementById("historyChart"),
+        historyTableBody: document.getElementById("historyTableBody"),
+        histTests: document.getElementById("histTests"),
+        histBest: document.getElementById("histBest"),
+        histAvgWpm: document.getElementById("histAvgWpm"),
+        histAvgAcc: document.getElementById("histAvgAcc"),
+        heatmap: document.getElementById("heatmap"),
+        xpValue: document.getElementById("xpValue"),
+        levelValue: document.getElementById("levelValue"),
+        streakValue: document.getElementById("streakValue"),
+        pbValue: document.getElementById("pbValue"),
+        badgeGrid: document.getElementById("badgeGrid"),
+        displayName: document.getElementById("displayName"),
+        saveNameBtn: document.getElementById("saveNameBtn"),
+        leaderboardBody: document.getElementById("leaderboardBody"),
+        roomCode: document.getElementById("roomCode"),
+        createRoomBtn: document.getElementById("createRoomBtn"),
+        joinRoomBtn: document.getElementById("joinRoomBtn"),
+        raceStatus: document.getElementById("raceStatus"),
+        raceProgress: document.getElementById("raceProgress"),
+        raceParticipants: document.getElementById("raceParticipants"),
+        certName: document.getElementById("certName"),
+        certRequestBtn: document.getElementById("certRequestBtn"),
+        generateCertBtn: document.getElementById("generateCertBtn"),
+        certStatusPill: document.getElementById("certStatusPill"),
+        adminLoginCard: document.getElementById("adminLoginCard"),
+        adminPanel: document.getElementById("adminPanel"),
+        adminUser: document.getElementById("adminUser"),
+        adminPass: document.getElementById("adminPass"),
+        adminLoginBtn: document.getElementById("adminLoginBtn"),
+        adminCredsBtn: document.getElementById("adminCredsBtn"),
+        certRequestsBody: document.getElementById("certRequestsBody"),
+        mediumWordsInput: document.getElementById("mediumWordsInput"),
+        saveWordsBtn: document.getElementById("saveWordsBtn"),
+        reminderBtn: document.getElementById("reminderBtn"),
+        year: document.getElementById("year"),
+        tryAgainBtn: document.getElementById("tryAgainBtn"),
+        exportImgBtn: document.getElementById("exportImgBtn"),
+        shareBtn: document.getElementById("shareBtn"),
+        closeResultsBtn: document.getElementById("closeResultsBtn")
+      };
+
+      function init() {
+        document.body.setAttribute("data-theme", appState.currentTheme);
+        document.body.setAttribute("data-font", appState.currentFont);
+        els.year.textContent = new Date().getFullYear();
+        bindEvents();
+        loadState();
+        applyTheme();
+        applyFont();
+        setAccountChip();
+        renderTabs();
+        renderPrompt();
+        focusTypingInput();
+        setInterval(tick, 1000);
+        setTimeout(() => focusTypingInput(), 150);
+      }
+
+      function bindEvents() {
+        els.navTabs.forEach(btn => btn.addEventListener("click", () => openTab(btn.dataset.tab)));
+
+        document.querySelectorAll(".mode-btn[data-mode='time']").forEach(btn => btn.addEventListener("click", () => selectMode(btn)));
+        document.querySelectorAll(".mode-btn[data-mode='words']").forEach(btn => btn.addEventListener("click", () => selectMode(btn)));
+        document.querySelectorAll(".mode-btn[data-content]").forEach(btn => btn.addEventListener("click", () => selectContent(btn)));
+        document.querySelectorAll(".mode-btn[data-difficulty]").forEach(btn => btn.addEventListener("click", () => selectDifficulty(btn)));
+
+        els.restartBtn.addEventListener("click", restartTest);
+        els.toggleFocusBtn.addEventListener("click", () => toggleFocusMode());
+        els.themeSelect.addEventListener("change", e => { appState.currentTheme = e.target.value; saveState(); applyTheme(); });
+        els.fontSelect.addEventListener("change", e => { appState.currentFont = e.target.value; saveState(); applyFont(); });
+        els.soundToggle.addEventListener("click", toggleSounds);
+        els.accountChip.addEventListener("click", () => {
+          if (appState.user) {
+            logout();
+          } else {
+            openAuthModal();
+          }
+        });
+
+        els.typingInput.addEventListener("input", handleTyping);
+        els.typingInput.addEventListener("focus", () => {
+          document.body.classList.remove("modal-open");
+        });
+        document.addEventListener("click", () => {
+          if (!document.activeElement || document.activeElement.tagName !== "INPUT") {
+            setTimeout(() => focusTypingInput(), 40);
+          }
+        });
+
+        document.addEventListener("keydown", e => {
+          if (e.key === "Tab") {
+            e.preventDefault();
+            restartTest();
+          }
+          if (e.key === "Escape") {
+            closeModal();
+          }
+        });
+
+        window.addEventListener("blur", () => {
+          setTimeout(() => {
+            if (!document.querySelector(".modal.open") && document.activeElement !== els.typingInput && !appState.resultsOpen) {
+              focusTypingInput();
+            }
+          }, 80);
+        });
+
+        els.signupBtn.addEventListener("click", () => createAccount("signup"));
+        els.loginBtn.addEventListener("click", () => createAccount("login"));
+        els.tryAgainBtn.addEventListener("click", () => { closeModal(); restartTest(); });
+        els.exportImgBtn.addEventListener("click", exportResultsImage);
+        els.shareBtn.addEventListener("click", shareResults);
+        els.closeResultsBtn.addEventListener("click", closeModal);
+
+        els.saveNameBtn.addEventListener("click", saveDisplayName);
+        els.createRoomBtn.addEventListener("click", createRaceRoom);
+        els.joinRoomBtn.addEventListener("click", joinRaceRoom);
+        els.certRequestBtn.addEventListener("click", submitCertificateRequest);
+        els.generateCertBtn.addEventListener("click", generateCertificate);
+        els.adminLoginBtn.addEventListener("click", loginAdmin);
+        els.adminCredsBtn.addEventListener("click", changeAdminCredentials);
+        els.saveWordsBtn.addEventListener("click", saveWordsList);
+        els.reminderBtn.addEventListener("click", requestReminder);
+      }
+
+      function loadState() {
+        const storedTheme = localStorage.getItem("keyclack-theme");
+        const storedFont = localStorage.getItem("keyclack-font");
+        const storedSound = localStorage.getItem("keyclack-sounds");
+        const storedFocus = localStorage.getItem("keyclack-focus");
+        const storedUser = localStorage.getItem("keyclack-user");
+        const storedHistory = localStorage.getItem("keyclack-history");
+        const storedLeaderboard = localStorage.getItem("keyclack-leaderboard");
+        const storedCertRequests = localStorage.getItem("keyclack-cert-requests");
+        const storedMediumWords = localStorage.getItem("keyclack-medium-words");
+        const storedAdminCreds = localStorage.getItem("keyclack-admin-creds");
+        const storedDisplayName = localStorage.getItem("keyclack-display-name");
+
+        if (storedTheme) appState.currentTheme = storedTheme;
+        if (storedFont) appState.currentFont = storedFont;
+        if (storedSound !== null) appState.soundsEnabled = storedSound === "true";
+        if (storedFocus !== null) appState.focusMode = storedFocus === "true";
+        if (storedUser) appState.user = JSON.parse(storedUser);
+        if (storedHistory) appState.history = JSON.parse(storedHistory);
+        if (storedLeaderboard) appState.leaderboard = JSON.parse(storedLeaderboard);
+        if (storedCertRequests) appState.certRequests = JSON.parse(storedCertRequests);
+        if (storedMediumWords) appState.mediumWords = JSON.parse(storedMediumWords);
+        if (storedAdminCreds) appState.adminCredentials = JSON.parse(storedAdminCreds);
+        if (storedDisplayName) els.displayName.value = storedDisplayName;
+
+        els.themeSelect.value = appState.currentTheme;
+        els.fontSelect.value = appState.currentFont;
+        updateSoundButton();
+        if (appState.focusMode) document.body.classList.add("focus-mode");
+        else document.body.classList.remove("focus-mode");
+        renderLeaderboard();
+        renderAchievements();
+        renderCertRequests();
+        els.mediumWordsInput.value = appState.mediumWords.join("\n");
+      }
+
+      function saveState() {
+        localStorage.setItem("keyclack-theme", appState.currentTheme);
+        localStorage.setItem("keyclack-font", appState.currentFont);
+        localStorage.setItem("keyclack-sounds", String(appState.soundsEnabled));
+        localStorage.setItem("keyclack-focus", String(appState.focusMode));
+        if (appState.user) localStorage.setItem("keyclack-user", JSON.stringify(appState.user));
+        localStorage.setItem("keyclack-history", JSON.stringify(appState.history));
+        localStorage.setItem("keyclack-leaderboard", JSON.stringify(appState.leaderboard));
+        localStorage.setItem("keyclack-cert-requests", JSON.stringify(appState.certRequests));
+        localStorage.setItem("keyclack-medium-words", JSON.stringify(appState.mediumWords));
+        localStorage.setItem("keyclack-admin-creds", JSON.stringify(appState.adminCredentials));
+        if (els.displayName.value) localStorage.setItem("keyclack-display-name", els.displayName.value);
+      }
+
+      function applyTheme() {
+        document.body.setAttribute("data-theme", appState.currentTheme);
+        els.themeSelect.value = appState.currentTheme;
+      }
+
+      function applyFont() {
+        document.body.setAttribute("data-font", appState.currentFont);
+        els.fontSelect.value = appState.currentFont;
+      }
+
+      function renderTabs() {
+        Object.entries(els.tabPanels).forEach(([key, panel]) => {
+          panel.style.display = key === appState.activeTab ? "block" : "none";
+        });
+        els.navTabs.forEach(btn => btn.classList.toggle("active", btn.dataset.tab === appState.activeTab));
+      }
+
+      function openTab(tab) {
+        if ((tab === "history" || tab === "race" || tab === "certificate") && !appState.user) {
+          appState.authPendingTab = tab;
+          openAuthModal();
+          return;
+        }
+        appState.activeTab = tab;
+        renderTabs();
+        if (tab === "history") renderHistory();
+        if (tab === "achievements") renderAchievements();
+        if (tab === "leaderboard") renderLeaderboard();
+        if (tab === "race") renderRace();
+        if (tab === "certificate") renderCertificate();
+        if (tab === "admin") renderAdmin();
+      }
+
+      function openAuthModal() {
+        appState.authModal.classList.add("open");
+        els.authUsername.focus();
+      }
+
+      function closeModal() {
+        appState.authModal.classList.remove("open");
+        appState.resultsModal.classList.remove("open");
+        appState.resultsOpen = false;
+      }
+
+      function setAccountChip() {
+        if (appState.user) {
+          els.accountChip.textContent = `${appState.user.username} ⌁`;
+        } else {
+          els.accountChip.textContent = "Sign in";
+        }
+      }
+
+      function toggleSounds() {
+        appState.soundsEnabled = !appState.soundsEnabled;
+        updateSoundButton();
+        saveState();
+      }
+
+      function updateSoundButton() {
+        els.soundToggle.textContent = appState.soundsEnabled ? "🔊" : "🔈";
+      }
+
+      function toggleFocusMode() {
+        appState.focusMode = !appState.focusMode;
+        document.body.classList.toggle("focus-mode", appState.focusMode);
+        saveState();
+      }
+
+      function createAccount(action) {
+        const username = els.authUsername.value.trim();
+        const password = els.authPassword.value;
+        if (!username || !password) return;
+
+        apiCall({ action, username, password }).then(res => {
+          if (res.ok) {
+            appState.user = { username, password };
+            localStorage.setItem("keyclack-user", JSON.stringify(appState.user));
+            setAccountChip();
+            closeModal();
+            if (appState.authPendingTab) {
+              openTab(appState.authPendingTab);
+              appState.authPendingTab = null;
+            }
+            saveState();
+          } else {
+            alert(res.message || "Authentication failed.");
+          }
+        });
+      }
+
+      async function apiCall(payload) {
+        if (CONFIG.SHEET_API_URL) {
+          try {
+            const response = await fetch(CONFIG.SHEET_API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            return data;
+          } catch (e) {
+            return { ok: false, message: e.message };
+          }
+        }
+
+        return localFallback(payload);
+      }
+
+      function localFallback(payload) {
+        const users = JSON.parse(localStorage.getItem("keyclack-users") || "[]");
+        const history = JSON.parse(localStorage.getItem("keyclack-history") || "[]");
+        const certRequests = JSON.parse(localStorage.getItem("keyclack-cert-requests") || "[]");
+
+        switch (payload.action) {
+          case "signup": {
+            if (users.some(u => u.username === payload.username)) return { ok: false, message: "Username already exists." };
+            users.push({ username: payload.username, password: payload.password, createdAt: new Date().toISOString() });
+            localStorage.setItem("keyclack-users", JSON.stringify(users));
+            return { ok: true, message: "Signed up" };
+          }
+          case "login": {
+            const user = users.find(u => u.username === payload.username && u.password === payload.password);
+            if (!user) return { ok: false, message: "Invalid credentials." };
+            return { ok: true, message: "Signed in", user };
+          }
+          case "saveHistory": {
+            history.push(payload.entry);
+            localStorage.setItem("keyclack-history", JSON.stringify(history));
+            appState.history = history;
+            return { ok: true };
+          }
+          case "getHistory": {
+            return { ok: true, history };
+          }
+          case "certRequest": {
+            certRequests.push(payload.entry);
+            localStorage.setItem("keyclack-cert-requests", JSON.stringify(certRequests));
+            appState.certRequests = certRequests;
+            return { ok: true };
+          }
+          case "certStatus": {
+            const current = certRequests.find(r => r.username === payload.username);
+            return { ok: true, request: current || null };
+          }
+          case "certList": {
+            return { ok: true, requests: certRequests };
+          }
+          case "certDecision": {
+            const target = certRequests.find(r => r.id === payload.id);
+            if (target) {
+              target.status = payload.status;
+              localStorage.setItem("keyclack-cert-requests", JSON.stringify(certRequests));
+              appState.certRequests = certRequests;
+            }
+            return { ok: true };
+          }
+          default:
+            return { ok: true };
+        }
+      }
+
+      function selectMode(btn) {
+        const parent = btn.parentElement;
+        Array.from(parent.querySelectorAll(".mode-btn")).forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const mode = btn.dataset.mode;
+        const value = Number(btn.dataset.value);
+        appState.mode = mode;
+        if (mode === "time") {
+          appState.timerValue = value;
+          els.timeValue.textContent = `${value}s`;
+        } else {
+          appState.wordGoal = value;
+          els.timeValue.textContent = `${value} words`;
+        }
+        restartTest();
+      }
+
+      function selectContent(btn) {
+        const parent = btn.parentElement;
+        Array.from(parent.querySelectorAll(".mode-btn")).forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        appState.contentType = btn.dataset.content;
+        els.customTextCard.style.display = appState.contentType === "custom" ? "block" : "none";
+        restartTest();
+      }
+
+      function selectDifficulty(btn) {
+        const parent = btn.parentElement;
+        Array.from(parent.querySelectorAll(".mode-btn")).forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        appState.difficulty = btn.dataset.difficulty;
+        restartTest();
+      }
+
+      function generateText() {
+        const content = appState.contentType;
+        if (content === "custom") {
+          const custom = els.customText.value.trim();
+          if (custom) return custom;
+        }
+
+        if (content === "quotes") {
+          const quotes = [
+            "The future belongs to those who believe in the beauty of their dreams.",
+            "Simplicity is the ultimate sophistication.",
+            "Stay hungry, stay foolish.",
+            "A journey of a thousand miles begins with a single step."
+          ];
+          return quotes[Math.floor(Math.random() * quotes.length)];
+        }
+
+        if (content === "punctuation") {
+          const phrases = [
+            "Keep going; small wins matter, and progress counts!",
+            "Focus, breathe, type clearly—steady rhythm wins.",
+            "Work smart, not frantic; every keystroke builds skill."
+          ];
+          return phrases[Math.floor(Math.random() * phrases.length)];
+        }
+
+        if (content === "numbers") {
+          let text = "";
+          for (let i = 0; i < 70; i++) text += String(Math.floor(Math.random() * 10));
+          return text;
+        }
+
+        if (content === "code") {
+          const snippets = [
+            "const speed = Math.max(1, wpm);\nconsole.log(speed);",
+            "SELECT name FROM users WHERE active = 1;",
+            "function buildTheme() { return { mode: 'neon' }; }"
+          ];
+          return snippets[Math.floor(Math.random() * snippets.length)];
+        }
+
+        const poolMap = {
+          easy: ["the", "blue", "sky", "light", "room", "calm", "river", "happy", "music", "stone", "cloud", "leaf", "glass", "breeze", "smile", "piano", "garden", "branch", "gold", "spark"],
+          medium: ["pattern", "routine", "practice", "focus", "steady", "motion", "balance", "signal", "timber", "craft", "method", "energy", "vision", "design", "system", "growth", "pursuit", "culture", "moment", "future"],
+          hard: ["sophisticated", "articulation", "perseverance", "architecture", "synchronization", "innovation", "transcendence", "semantics", "convergence", "disciplined", "meticulous", "resilience", "infrastructure", "harmonious", "nuanced"]
+        };
+
+        const pool = poolMap[appState.difficulty] || poolMap.medium;
+        let words = [];
+        const target = appState.mode === "words" ? appState.wordGoal : 120;
+        while (words.length < target) {
+          words.push(pool[Math.floor(Math.random() * pool.length)]);
+        }
+        return words.join(" ");
+      }
+
+      function renderPrompt() {
+        appState.promptText = generateText();
+        appState.promptChars = Array.from(appState.promptText);
+        appState.typedText = "";
+        appState.correctChars = 0;
+        appState.wrongChars = 0;
+        appState.errors = 0;
+        appState.errorKeys = {};
+        appState.currentIndex = 0;
+        appState.typingActive = false;
+        appState.startTime = null;
+        appState.elapsedTime = 0;
+        els.typingInput.value = "";
+        els.promptText.innerHTML = "";
+        const fragment = document.createDocumentFragment();
+        appState.promptChars.forEach((char, index) => {
+          const span = document.createElement("span");
+          span.className = "char";
+          span.textContent = char;
+          if (index === 0) span.classList.add("current");
+          fragment.appendChild(span);
+        });
+        els.promptText.appendChild(fragment);
+        updateStats();
+      }
+
+      function restartTest() {
+        renderPrompt();
+        focusTypingInput();
+      }
+
+      function handleTyping(e) {
+        const value = e.target.value;
+        const previousLength = appState.typedText.length;
+        appState.typedText = value;
+
+        if (!appState.typingActive) {
+          appState.typingActive = true;
+          appState.startTime = Date.now();
+        }
+
+        const promptChars = appState.promptChars;
+        const typedChars = Array.from(value);
+        const spans = Array.from(els.promptText.children);
+
+        let correct = 0;
+        let wrong = 0;
+        let errors = 0;
+        let errorKeys = {};
+
+        for (let i = 0; i < typedChars.length; i++) {
+          const typedChar = typedChars[i];
+          const promptChar = promptChars[i];
+          if (!promptChar) break;
+          const span = spans[i];
+          if (!span) break;
+          if (typedChar === promptChar) {
+            correct++;
+            span.classList.remove("wrong");
+            span.classList.add("correct");
+          } else {
+            wrong++;
+            errors++;
+            const keyName = typedChar === " " ? "[space]" : typedChar;
+            errorKeys[keyName] = (errorKeys[keyName] || 0) + 1;
+            span.classList.remove("correct");
+            span.classList.add("wrong");
+          }
+        }
+
+        for (let i = typedChars.length; i < spans.length; i++) {
+          spans[i].classList.remove("correct", "wrong");
+        }
+
+        appState.correctChars = correct;
+        appState.wrongChars = wrong;
+        appState.errors = errors;
+        appState.errorKeys = { ...appState.errorKeys, ...errorKeys };
+        appState.currentIndex = Math.min(typedChars.length, promptChars.length - 1);
+
+        spans.forEach((span, index) => {
+          span.classList.toggle("current", index === appState.currentIndex);
+        });
+
+        if (value.length >= promptChars.length) {
+          finishTest();
+          return;
+        }
+
+        updateStats();
+      }
+
+      function tick() {
+        if (!appState.typingActive || appState.startTime === null) return;
+        const elapsed = (Date.now() - appState.startTime) / 1000;
+        appState.elapsedTime = elapsed;
+        if (appState.mode === "time") {
+          const remaining = Math.max(0, appState.timerValue - Math.floor(elapsed));
+          els.timeValue.textContent = `${remaining}s`;
+          if (remaining <= 0) finishTest();
+        } else {
+          const wordsCompleted = Math.max(0, Math.floor(appState.typedText.split(/\s+/).filter(Boolean).length));
+          els.timeValue.textContent = `${wordsCompleted}/${appState.wordGoal}`;
+        }
+        updateStats();
+      }
+
+      function updateStats() {
+        let wpm = 0;
+        let accuracy = 100;
+        let elapsedMinutes = Math.max(0.01, appState.elapsedTime / 60 || 0.01);
+
+        if (appState.typingActive) {
+          wpm = Math.round((appState.correctChars / 5) / elapsedMinutes);
+        }
+        if (appState.typedText.length > 0) {
+          accuracy = Math.max(0, Math.round((appState.correctChars / Math.max(1, appState.typedText.length)) * 100));
+        }
+
+        els.wpmValue.textContent = wpm;
+        els.accValue.textContent = `${accuracy}%`;
+        els.errorsValue.textContent = appState.errors;
+        if (appState.mode === "time") {
+          const remaining = Math.max(0, appState.timerValue - Math.floor(appState.elapsedTime || 0));
+          els.timeValue.textContent = `${remaining}s`;
+        }
+      }
+
+      function finishTest() {
+        if (!appState.typingActive) return;
+        const elapsedSeconds = Math.max(1, Math.round(appState.elapsedTime || 1));
+        const elapsedMinutes = Math.max(0.01, elapsedSeconds / 60);
+        const correctChars = appState.correctChars;
+        const typedChars = appState.typedText.length;
+        const rawWpm = Math.round((typedChars / 5) / elapsedMinutes);
+        const wpm = Math.round((correctChars / 5) / elapsedMinutes);
+        const accuracy = Math.max(0, Math.round((correctChars / Math.max(1, typedChars)) * 100));
+        const errors = appState.errors;
+        const xpEarned = Math.max(10, Math.round(wpm * 0.8 + accuracy * 0.2));
+
+        appState.typingActive = false;
+        appState.elapsedTime = elapsedSeconds;
+        updateStats();
+
+        const entry = {
+          username: appState.user ? appState.user.username : "guest",
+          date: new Date().toLocaleString(),
+          mode: `${appState.mode === "time" ? appState.timerValue + "s" : appState.wordGoal + "w"}`,
+          wpm,
+          acc: accuracy,
+          errors,
+          xp: xpEarned,
+          keys: appState.errorKeys
+        };
+
+        if (appState.user) {
+          apiCall({ action: "saveHistory", entry }).catch(() => {});
+        }
+        saveHistoryEntry(entry);
+
+        const newBadges = unlockBadges(entry, xpEarned);
+        const bannerText = newBadges.length ? `New badge unlocked: ${newBadges.join(", ")}` : "Keep going — your next streak is waiting.";
+        els.resultsBanner.textContent = bannerText;
+        els.resultsBanner.style.display = "block";
+        els.resultWpm.textContent = wpm;
+        els.resultRawWpm.textContent = rawWpm;
+        els.resultAcc.textContent = `${accuracy}%`;
+        els.resultTime.textContent = `${elapsedSeconds}s`;
+        els.resultErrors.textContent = errors;
+        els.resultXp.textContent = xpEarned;
+        renderResultsCanvas(wpm, accuracy, elapsedSeconds, newBadges.length);
+        appState.resultsOpen = true;
+        appState.resultsModal.classList.add("open");
+        renderHistory();
+        renderAchievements();
+        renderLeaderboard();
+        saveState();
+      }
+
+      function saveHistoryEntry(entry) {
+        appState.history.unshift(entry);
+        appState.history = appState.history.slice(0, 25);
+        const userHistory = appState.history.filter(item => item.username === (appState.user ? appState.user.username : "guest"));
+        const profile = appState.user ? appState.user : { username: "guest" };
+        if (appState.user) {
+          profile.history = userHistory;
+          profile.xp = (profile.xp || 0) + entry.xp;
+          profile.bestWpm = Math.max(profile.bestWpm || 0, entry.wpm);
+          profile.streak = (profile.streak || 0) + 1;
+          appState.user = profile;
+          localStorage.setItem("keyclack-user", JSON.stringify(appState.user));
+        }
+        saveState();
+      }
+
+      function unlockBadges(entry, xpEarned) {
+        const badges = [];
+        const profile = appState.user || { username: "guest" };
+        const unlocked = new Set(profile.badges || []);
+        if (!unlocked.has("First Steps")) {
+          unlocked.add("First Steps");
+          badges.push("First Steps");
+        }
+        if (entry.wpm >= 50 && !unlocked.has("50 WPM Club")) { unlocked.add("50 WPM Club"); badges.push("50 WPM Club"); }
+        if (entry.wpm >= 80 && !unlocked.has("80 WPM Club")) { unlocked.add("80 WPM Club"); badges.push("80 WPM Club"); }
+        if (entry.wpm >= 100 && !unlocked.has("100 WPM Club")) { unlocked.add("100 WPM Club"); badges.push("100 WPM Club"); }
+        if (entry.acc === 100 && !unlocked.has("Flawless")) { unlocked.add("Flawless"); badges.push("Flawless"); }
+        if ((profile.history?.length || 0) >= 10 && !unlocked.has("Getting Serious")) { unlocked.add("Getting Serious"); badges.push("Getting Serious"); }
+        if ((profile.history?.length || 0) >= 50 && !unlocked.has("Dedicated")) { unlocked.add("Dedicated"); badges.push("Dedicated"); }
+        profile.badges = Array.from(unlocked);
+        if (appState.user) appState.user = profile;
+        return badges;
+      }
+
+      function renderHistory() {
+        const userHistory = appState.history.filter(item => item.username === (appState.user ? appState.user.username : "guest"));
+        els.histTests.textContent = userHistory.length;
+        els.histBest.textContent = userHistory.reduce((max, item) => Math.max(max, item.wpm), 0);
+        els.histAvgWpm.textContent = Math.round(userHistory.reduce((sum, item) => sum + item.wpm, 0) / Math.max(1, userHistory.length));
+        els.histAvgAcc.textContent = `${Math.round(userHistory.reduce((sum, item) => sum + item.acc, 0) / Math.max(1, userHistory.length))}%`;
+
+        els.historyTableBody.innerHTML = userHistory.slice(0, 8).map(item => `
+          <tr>
+            <td>${item.date}</td>
+            <td>${item.mode}</td>
+            <td>${item.wpm}</td>
+            <td>${item.acc}%</td>
+            <td>${item.errors}</td>
+          </tr>
+        `).join("");
+
+        drawHistoryChart(userHistory);
+        renderHeatmap(userHistory);
+      }
+
+      function drawHistoryChart(historyItems) {
+        const ctx = els.historyChart.getContext("2d");
+        const width = els.historyChart.width;
+        const height = els.historyChart.height;
+        ctx.clearRect(0, 0, width, height);
+        ctx.strokeStyle = "rgba(255,255,255,0.15)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 5; i++) {
+          ctx.beginPath();
+          ctx.moveTo(20, 20 + i * 40);
+          ctx.lineTo(width - 20, 20 + i * 40);
+          ctx.stroke();
+        }
+
+        if (!historyItems.length) return;
+        const values = historyItems.slice(0, 20).map(item => item.wpm);
+        const max = Math.max(...values, 1);
+        const stepX = (width - 40) / Math.max(values.length - 1, 1);
+        ctx.beginPath();
+        values.forEach((value, index) => {
+          const x = 20 + index * stepX;
+          const y = height - 20 - (value / max) * (height - 40);
+          if (index === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = "#4fd1c5";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        values.forEach((value, index) => {
+          const x = 20 + index * stepX;
+          const y = height - 20 - (value / max) * (height - 40);
+          ctx.beginPath();
+          ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#8b5cf6";
+          ctx.fill();
+        });
+      }
+
+      function renderHeatmap(historyItems) {
+        const counts = {};
+        historyItems.forEach(item => {
+          Object.entries(item.keys || {}).forEach(([key, value]) => {
+            counts[key] = (counts[key] || 0) + value;
+          });
+        });
+        const keys = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+        const sample = keys.slice(0, 20);
+        els.heatmap.innerHTML = "";
+        sample.forEach(key => {
+          const box = document.createElement("div");
+          box.className = "key-box active";
+          box.textContent = key;
+          const intensity = Math.min(1, counts[key] / 4);
+          box.style.opacity = 0.4 + intensity * 0.6;
+          els.heatmap.appendChild(box);
+        });
+        if (!sample.length) {
+          els.heatmap.innerHTML = '<div class="subtle">No error data yet.</div>';
+        }
+      }
+
+      function renderAchievements() {
+        const profile = appState.user || { history: [], badges: [] };
+        const historyItems = appState.history.filter(item => item.username === (profile.username || "guest"));
+        const xp = historyItems.reduce((sum, item) => sum + (item.xp || 0), 0);
+        const level = Math.floor(xp / 500) + 1;
+        const streak = profile.streak || 0;
+        const pb = historyItems.reduce((best, item) => Math.max(best, item.wpm), 0);
+        els.xpValue.textContent = xp;
+        els.levelValue.textContent = level;
+        els.streakValue.textContent = streak;
+        els.pbValue.textContent = `${pb} WPM`;
+
+        const badgeDefinitions = [
+          { title: "First Steps", desc: "Complete your first test", unlocked: true },
+          { title: "50 WPM Club", desc: "Reach 50 WPM", unlocked: pb >= 50 },
+          { title: "80 WPM Club", desc: "Reach 80 WPM", unlocked: pb >= 80 },
+          { title: "100 WPM Club", desc: "Reach 100 WPM", unlocked: pb >= 100 },
+          { title: "Flawless", desc: "Score 100% accuracy", unlocked: historyItems.some(item => item.acc === 100) },
+          { title: "Getting Serious", desc: "10 tests completed", unlocked: historyItems.length >= 10 },
+          { title: "Dedicated", desc: "50 tests completed", unlocked: historyItems.length >= 50 },
+          { title: "3-Day Streak", desc: "Maintain a 3-day streak", unlocked: streak >= 3 },
+          { title: "Week Warrior", desc: "Reach a 7-day streak", unlocked: streak >= 7 }
+        ];
+
+        els.badgeGrid.innerHTML = badgeDefinitions.map(b => `
+          <div class="badge ${b.unlocked ? "unlocked" : ""}">
+            <div class="title">${b.title}</div>
+            <div class="desc">${b.desc}</div>
+          </div>
+        `).join("");
+      }
+
+      function saveDisplayName() {
+        localStorage.setItem("keyclack-display-name", els.displayName.value.trim());
+        renderLeaderboard();
+      }
+
+      function renderLeaderboard() {
+        const entries = [...appState.leaderboard];
+        const displayName = els.displayName.value.trim();
+        if (displayName) {
+          const existing = entries.find(e => e.name === displayName);
+          if (existing) {
+            existing.score = Math.max(existing.score, appState.user ? Number(appState.user.bestWpm || 0) : 0);
+          } else {
+            entries.push({ name: displayName, score: appState.user ? Number(appState.user.bestWpm || 0) : 0 });
+          }
+        }
+        entries.sort((a, b) => b.score - a.score);
+        appState.leaderboard = entries.slice(0, 20);
+        els.leaderboardBody.innerHTML = appState.leaderboard.map((entry, index) => `
+          <tr>
+            <td>#${index + 1}</td>
+            <td>${entry.name}</td>
+            <td>${entry.score}</td>
+          </tr>
+        `).join("");
+        saveState();
+      }
+
+      function createRaceRoom() {
+        const room = els.roomCode.value.trim() || `room-${Math.random().toString(36).slice(2, 6)}`;
+        els.roomCode.value = room;
+        appState.raceRoom = room;
+        localStorage.setItem(`keyclack-race-${room}`, JSON.stringify({ room, text: generateText(), participants: [] }));
+        appState.raceStarted = true;
+        renderRace();
+      }
+
+      function joinRaceRoom() {
+        const room = els.roomCode.value.trim();
+        if (!room) return;
+        appState.raceRoom = room;
+        const roomData = JSON.parse(localStorage.getItem(`keyclack-race-${room}`) || "null");
+        if (!roomData) {
+          localStorage.setItem(`keyclack-race-${room}`, JSON.stringify({ room, text: generateText(), participants: [] }));
+        }
+        appState.raceStarted = true;
+        renderRace();
+      }
+
+      function renderRace() {
+        if (!appState.raceStarted || !appState.raceRoom) {
+          els.raceStatus.textContent = "Waiting for room.";
+          els.raceProgress.style.width = "0%";
+          els.raceParticipants.textContent = "No participants yet.";
+          return;
+        }
+        const roomData = JSON.parse(localStorage.getItem(`keyclack-race-${appState.raceRoom}`) || "null");
+        if (!roomData) return;
+        const userName = appState.user ? appState.user.username : "guest";
+        const participant = { name: userName, percent: Math.min(100, Math.round((appState.typedText.length / Math.max(1, appState.promptChars.length)) * 100)) };
+        if (!roomData.participants.some(p => p.name === userName)) roomData.participants.push(participant);
+        else roomData.participants = roomData.participants.map(p => p.name === userName ? participant : p);
+        localStorage.setItem(`keyclack-race-${appState.raceRoom}`, JSON.stringify(roomData));
+        els.raceStatus.textContent = `Room ${appState.raceRoom} · shared practice text ready.`;
+        els.raceProgress.style.width = `${participant.percent}%`;
+        els.raceParticipants.textContent = roomData.participants.map(p => `${p.name}: ${p.percent}%`).join(" · ");
+      }
+
+      function submitCertificateRequest() {
+        if (!appState.user) return;
+        const name = els.certName.value.trim();
+        if (!name) return;
+        const profile = appState.user;
+        const request = {
+          id: `${Date.now()}`,
+          username: profile.username,
+          name,
+          wpm: profile.bestWpm || 0,
+          level: Math.floor((profile.xp || 0) / 500) + 1,
+          xp: profile.xp || 0,
+          status: "Pending review",
+          requestedAt: new Date().toLocaleString()
+        };
+        appState.certRequests.unshift(request);
+        saveState();
+        renderCertificate();
+      }
+
+      function renderCertificate() {
+        const userRequest = appState.certRequests.find(req => req.username === (appState.user ? appState.user.username : ""));
+        if (!userRequest) {
+          els.certStatusPill.textContent = "Not requested";
+          els.certStatusPill.className = "status-pill";
+          els.generateCertBtn.style.display = "none";
+          return;
+        }
+        els.certStatusPill.textContent = userRequest.status;
+        els.certStatusPill.className = `status-pill ${userRequest.status.toLowerCase().includes("approved") ? "approved" : userRequest.status.toLowerCase().includes("rejected") ? "rejected" : "pending"}`;
+        els.generateCertBtn.style.display = userRequest.status === "Approved ✓" ? "inline-flex" : "none";
+      }
+
+      function generateCertificate() {
+        const userRequest = appState.certRequests.find(req => req.username === (appState.user ? appState.user.username : ""));
+        if (!userRequest) return;
+        const canvas = document.getElementById("resultCanvas");
+        const ctx = canvas.getContext("2d");
+        const width = canvas.width;
+        const height = canvas.height;
+        ctx.clearRect(0, 0, width, height);
+        const gradient = ctx.createLinearGradient(0, 0, width, height);
+        gradient.addColorStop(0, "#172033");
+        gradient.addColorStop(1, "#0f172a");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.strokeStyle = "#f7c948";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(24, 24, width - 48, height - 48);
+        ctx.save();
+        ctx.translate(60, 60);
+        ctx.beginPath();
+        ctx.arc(0, 0, 44, 0, Math.PI * 2);
+        const seal = ctx.createLinearGradient(-44, -44, 44, 44);
+        seal.addColorStop(0, "#4fd1c5");
+        seal.addColorStop(1, "#8b5cf6");
+        ctx.fillStyle = seal;
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 32px 'Space Grotesk'";
+        ctx.fillText("K", -12, 12);
+        ctx.restore();
+
+        ctx.font = "bold 24px 'Space Grotesk'";
+        ctx.fillStyle = "#f7c948";
+        ctx.fillText("Certificate of Typing Excellence", 80, 90);
+        ctx.font = "bold 30px 'IBM Plex Mono'";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(userRequest.name, 80, 140);
+        ctx.font = "20px 'IBM Plex Mono'";
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillText(`Best WPM: ${userRequest.wpm}`, 80, 190);
+        ctx.fillText(`Level/XP: ${userRequest.level}/${userRequest.xp}`, 80, 222);
+
+        ctx.strokeStyle = "#4fd1c5";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(80, 250);
+        ctx.bezierCurveTo(150, 230, 220, 245, 300, 240);
+        ctx.stroke();
+        ctx.fillStyle = "#f7c948";
+        ctx.font = "16px 'Inter'";
+        ctx.fillText("Admin Signature", 80, 270);
+        ctx.fillText("Date", 330, 270);
+
+        const link = document.createElement("a");
+        link.download = `${userRequest.name}-certificate.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      }
+
+      function loginAdmin() {
+        const username = els.adminUser.value.trim();
+        const password = els.adminPass.value;
+        if (username === appState.adminCredentials.user && password === appState.adminCredentials.pass) {
+          appState.adminLoggedIn = true;
+          els.adminLoginCard.style.display = "none";
+          els.adminPanel.style.display = "block";
+          renderCertRequests();
+        } else {
+          alert("Demo admin credentials are admin / admin123.");
+        }
+      }
+
+      function changeAdminCredentials() {
+        const user = prompt("New admin username", appState.adminCredentials.user);
+        const pass = prompt("New admin password", appState.adminCredentials.pass);
+        if (user && pass) {
+          appState.adminCredentials = { user, pass };
+          saveState();
+          alert("Admin credentials updated.");
+        }
+      }
+
+      function renderCertRequests() {
+        if (!appState.adminLoggedIn) return;
+        els.certRequestsBody.innerHTML = appState.certRequests.map(req => `
+          <tr>
+            <td>${req.username}</td>
+            <td>${req.name}</td>
+            <td>${req.wpm}</td>
+            <td>${req.level}</td>
+            <td>${req.status}</td>
+            <td>
+              <div class="inline-stack">
+                <button class="secondary-btn" onclick="approveRequest('${req.id}')">Approve</button>
+                <button class="danger-btn" onclick="rejectRequest('${req.id}')">Reject</button>
+              </div>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      function approveRequest(id) {
+        const target = appState.certRequests.find(req => req.id === id);
+        if (target) {
+          target.status = "Approved ✓";
+          saveState();
+          renderCertRequests();
+          renderCertificate();
+        }
+      }
+
+      function rejectRequest(id) {
+        const target = appState.certRequests.find(req => req.id === id);
+        if (target) {
+          target.status = "Rejected";
+          saveState();
+          renderCertRequests();
+          renderCertificate();
+        }
+      }
+
+      function saveWordsList() {
+        appState.mediumWords = els.mediumWordsInput.value.split(/\n+/).filter(Boolean);
+        saveState();
+        alert("Word list updated.");
+      }
+
+      function requestReminder() {
+        if (!("Notification" in window)) {
+          alert("This browser does not support notifications.");
+          return;
+        }
+        Notification.requestPermission().then(permission => {
+          if (permission === "granted") {
+            new Notification("Keyclack reminder", { body: "Your next practice sprint is ready." });
+          }
+        });
+      }
+
+      function renderResultsCanvas(wpm, accuracy, elapsedSeconds, badgeCount) {
+        const ctx = els.resultCanvas.getContext("2d");
+        ctx.clearRect(0, 0, els.resultCanvas.width, els.resultCanvas.height);
+        const gradient = ctx.createLinearGradient(0, 0, els.resultCanvas.width, els.resultCanvas.height);
+        gradient.addColorStop(0, "#0f172a");
+        gradient.addColorStop(1, "#111827");
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, els.resultCanvas.width, els.resultCanvas.height);
+        ctx.font = "bold 22px 'Space Grotesk'";
+        ctx.fillStyle = "#4fd1c5";
+        ctx.fillText("Keyclack result", 24, 44);
+        ctx.font = "18px 'IBM Plex Mono'";
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(`WPM ${wpm}`, 24, 90);
+        ctx.fillText(`Accuracy ${accuracy}%`, 24, 120);
+        ctx.fillText(`Time ${elapsedSeconds}s`, 24, 150);
+        ctx.fillText(`Badges ${badgeCount}`, 24, 180);
+      }
+
+      function exportResultsImage() {
+        const link = document.createElement("a");
+        link.download = "keyclack-result.png";
+        link.href = els.resultCanvas.toDataURL("image/png");
+        link.click();
+      }
+
+      function shareResults() {
+        const text = `I just scored ${els.resultWpm.textContent} WPM on Keyclack with ${els.resultAcc.textContent} accuracy.`;
+        if (navigator.share) {
+          navigator.share({ title: "Keyclack result", text }).catch(() => {});
+        } else {
+          navigator.clipboard.writeText(text).then(() => alert("Score copied to clipboard."));
+        }
+      }
+
+      function focusTypingInput() {
+        if (document.querySelector(".modal.open")) return;
+        els.typingInput.focus({ preventScroll: true });
+      }
+
+      init();
+    </script>
+  </body>
+</html>
